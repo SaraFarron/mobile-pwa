@@ -3,18 +3,14 @@ import { Layout, type MenuItem } from './components/layout'
 import { LESSONS } from './data/lessons'
 import { type Deck, loadDecks, saveDecks } from './lib/decks'
 import { CardsScreen } from './screens/cards'
-import { CreateScreen } from './screens/create'
 import { EditorScreen } from './screens/editor'
 import { HomeScreen } from './screens/home'
-import { LessonsScreen } from './screens/lessons'
 import { MatchScreen } from './screens/match'
 import { ModeScreen } from './screens/mode'
 
 type Screen =
   | { name: 'home' }
-  | { name: 'create' }
   | { name: 'editor' }
-  | { name: 'lessons' }
   | { name: 'mode'; deck: Deck }
   | { name: 'cards'; deck: Deck }
   | { name: 'match'; deck: Deck }
@@ -38,30 +34,21 @@ export function App() {
   const goHome = () => show({ name: 'home' })
   const openMode = (deck: Deck) => show({ name: 'mode', deck })
 
-  const menuItems: MenuItem[] = [
-    { label: 'Создать свои карточки', onSelect: () => show({ name: 'create' }) },
-    { label: 'Учить карточки с уроков', onSelect: () => show({ name: 'lessons' }) },
-  ]
+  const menuItems: MenuItem[] = [{ label: 'Создать свои карточки', onSelect: () => show({ name: 'editor' }) }]
 
   function renderScreen() {
     switch (screen.name) {
       case 'home':
-        return <HomeScreen />
-      case 'create':
-        return (
-          <CreateScreen decks={decks} onNewDeck={() => show({ name: 'editor' })} onSelectDeck={openMode} />
-        )
+        return <HomeScreen decks={decks} lessons={LESSONS} onSelect={openMode} />
       case 'editor':
         return (
           <EditorScreen
             onSave={(deck) => {
               addDeck(deck)
-              show({ name: 'create' })
+              goHome()
             }}
           />
         )
-      case 'lessons':
-        return <LessonsScreen lessons={LESSONS} onSelect={openMode} />
       case 'mode':
         return (
           <ModeScreen

@@ -62,11 +62,27 @@ input:focus-visible {
   gap: 0.75rem;
 }
 
-.welcome {
-  flex: 1;
+.section-title {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.pager {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pager-button {
+  width: auto;
+  min-width: 6rem;
+}
+
+.pager-status {
+  color: #5c5563;
+  white-space: nowrap;
 }
 
 .muted {
@@ -160,13 +176,6 @@ input:focus-visible {
   color: #ffffff;
   font-size: 1rem;
   text-align: center;
-}
-
-.tile-static {
-  width: auto;
-  min-width: 12rem;
-  background: var(--static);
-  border-color: var(--static-border);
 }
 
 .tile-action {

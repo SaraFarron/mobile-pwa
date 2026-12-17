@@ -2,8 +2,8 @@
 
 A small app for learning new words or hieroglyphs, built as an installable, offline-capable Progressive Web App on a Preact + TypeScript + Vite foundation. Users can:
 
-- study the built-in lesson sets ("Учить карточки с уроков"), either as flip cards or by matching words to translations;
-- create their own sets ("Создать свои карточки"). They are saved in `localStorage` on the device.
+- study the built-in lesson sets (listed on the home screen), either as flip cards or by matching words to translations;
+- create their own sets ("Создать свои карточки") and see them on the home screen under "Мои наборы". Sets are saved in `localStorage` on the device.
 
 The usage flow follows the screenshots in `data/` (not tracked by git). Lesson vocabulary is placeholder content in `src/data/lessons.ts`.
 
@@ -52,6 +52,7 @@ tsconfig.json           TypeScript configuration
 public/icons/           App icons (192, 512, maskable 512, Apple touch icon 180)
 src/
 ├── components/
+│   ├── deck-list.tsx   Paginated list of sets (5 per page)
 │   └── layout.tsx      Hamburger menu, side drawer and screen wrapper
 ├── data/
 │   └── lessons.ts      Built-in lesson sets (placeholder content)
@@ -216,5 +217,5 @@ Android Studio, Xcode, emulators and simulators are **not** needed. The Android 
 
 ## Verification
 
-- `npm run test`: Vitest tests covering the menu, creating and studying a set, the set editor, empty lessons, and the matching check.
+- `npm run test`: Vitest tests covering the home screen, creating and studying a set, the set editor, paging through long set lists, empty lessons, and the matching check.
 - `npm run build`: type-checks and produces the production build with the service worker (`dist/sw.js`) and manifest (`dist/manifest.webmanifest`).

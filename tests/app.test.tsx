@@ -2,6 +2,7 @@ import { render } from 'preact'
 import { act } from 'preact/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { App } from '../src/app'
+import type { Deck } from '../src/lib/decks'
 
 describe('App', () => {
   let container: HTMLDivElement
@@ -36,10 +37,20 @@ describe('App', () => {
     })
   }
 
-  const isWelcome = () => container.textContent?.includes('欢迎光临')
+  const isHome = () => container.textContent?.includes('Мои наборы')
 
-  it('shows the welcome screen with a closed menu', () => {
-    expect(isWelcome()).toBe(true)
+  // Re-renders the app so that it loads the sets written to localStorage.
+  const seedDecks = (decks: Deck[]) => {
+    localStorage.setItem('hieroglyph-decks', JSON.stringify(decks))
+    act(() => render(null, container))
+    act(() => render(<App />, container))
+  }
+
+  it('shows the home screen with my sets above lesson sets and a closed menu', () => {
+    const text = container.textContent!
+    expect(isHome()).toBe(true)
+    expect(text.indexOf('Мои наборы')).toBeLessThan(text.indexOf('Наборы с уроков'))
+    expect(buttonWithText('Слова 1 урока 你好')).toBeTruthy()
     expect(container.querySelector('.drawer-open')).toBeNull()
   })
 
@@ -48,14 +59,13 @@ describe('App', () => {
 
     expect(container.querySelector('.drawer-open')).not.toBeNull()
     expect(buttonWithText('Создать свои карточки')).toBeTruthy()
-    expect(buttonWithText('Учить карточки с уроков')).toBeTruthy()
   })
 
-  it('creates a card set, saves it, and studies it with cards', () => {
+  it('opens the card editor from the menu, then saves the set and returns home', () => {
     openMenu()
     click('Создать свои карточки')
-    click('+ Карточки')
 
+    expect(container.querySelector('input[placeholder="Название набора"]')).not.toBeNull()
     expect(buttonWithText('Добавить').disabled).toBe(true)
     type('Название набора', 'Мой набор')
     type('Слово в иероглифах', '猫')
@@ -63,7 +73,12 @@ describe('App', () => {
     expect(buttonWithText('Добавить').disabled).toBe(false)
     click('Добавить')
 
+    expect(isHome()).toBe(true)
     expect(JSON.parse(localStorage.getItem('hieroglyph-decks')!)).toHaveLength(1)
+  })
+
+  it('studies a saved set with cards and returns home', () => {
+    seedDecks([{ id: 'mine', name: 'Мой набор', pairs: [{ word: '猫', translation: 'кот' }] }])
     click('Мой набор')
     click('Учить слова по карточкам')
 
@@ -71,29 +86,46 @@ describe('App', () => {
     expect(buttonWithText('кот')).toBeTruthy()
     click('Закончить')
 
-    expect(isWelcome()).toBe(true)
+    expect(isHome()).toBe(true)
   })
 
   it('adds an extra row to the set editor', () => {
     openMenu()
     click('Создать свои карточки')
-    click('+ Карточки')
     click('+')
 
     expect(container.querySelectorAll('input[placeholder="Перевод"]')).toHaveLength(4)
   })
 
   it('shows an empty message for lessons without words', () => {
-    openMenu()
-    click('Учить карточки с уроков')
     click('Слова 2 урока')
 
     expect(container.textContent).toContain('В этом наборе пока нет слов')
   })
 
-  it('matches words with translations, checks them, and returns to the welcome screen', () => {
-    openMenu()
-    click('Учить карточки с уроков')
+  it('pages through long lists of sets', () => {
+    seedDecks(
+      Array.from({ length: 6 }, (_, index) => ({
+        id: `mine-${index + 1}`,
+        name: `Набор ${index + 1}`,
+        pairs: [{ word: '猫', translation: 'кот' }],
+      })),
+    )
+
+    expect(buttonWithText('Набор 5')).toBeTruthy()
+    expect(() => buttonWithText('Набор 6')).toThrow()
+    expect(container.textContent).toContain('1 / 2')
+
+    click('Вперёд')
+    expect(buttonWithText('Набор 6')).toBeTruthy()
+    expect(() => buttonWithText('Набор 1')).toThrow()
+    expect(container.textContent).toContain('2 / 2')
+
+    click('Назад')
+    expect(buttonWithText('Набор 1')).toBeTruthy()
+  })
+
+  it('matches words with translations, checks them, and returns home', () => {
     click('Слова 1 урока 你好')
     click('Сопоставить слово с его переводом')
 
@@ -114,6 +146,6 @@ describe('App', () => {
     expect(container.querySelectorAll('.is-wrong')).toHaveLength(4)
 
     click('Выйти на главное меню')
-    expect(isWelcome()).toBe(true)
+    expect(isHome()).toBe(true)
   })
 })
