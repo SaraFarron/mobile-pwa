@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Preact PWA</string>
+    <string name="title_activity_main">Preact PWA</string>
+    <string name="package_name">com.example.preactpwa</string>
+    <string name="custom_url_scheme">com.example.preactpwa</string>
+</resources>
